@@ -4,7 +4,7 @@ Check whether a public GitHub project's declared runtimes fit this computer befo
 Experimental MVP. Python 3.11+, Windows or POSIX, standard library only. MIT licensed.
 
 The CLI and all 18 fixture tests passed on Linux and native Windows.
-Packaged installation, hosted CI and Ruff remain unverified. Treat every profile as
+GitHub Actions passed package installation, Ruff, tests and CLI help on Ubuntu and Windows (Python 3.11 and 3.13). Treat every profile as
 a starting point for manual review.
 
 ## Run from the extracted directory
