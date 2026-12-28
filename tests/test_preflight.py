@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from canirunit import github
+from canirunit import cli, github
 from canirunit.report import report
 from canirunit.versions import compare
 
@@ -122,3 +122,43 @@ class Preflight(unittest.TestCase):
         _, output = render({'requirements.txt': 'requests'})
         self.assertIn(r'.\.venv\Scripts\python.exe', output)
         self.assertIn('partial evidence', output)
+
+class CommandLine(unittest.TestCase):
+    @patch('canirunit.cli.report', return_value=0)
+    @patch('canirunit.cli.machine', return_value=({'node': None, 'python': '3.14', 'docker': None, 'psql': None}, 100))
+    @patch('canirunit.cli.fetch', return_value=({}, 0, []))
+    def test_direct_url_is_primary_invocation(self, fetch, machine, report):
+        with patch.object(sys, 'argv', ['canirunit', 'https://github.com/pallets/flask']), contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(cli.main(), 0)
+        fetch.assert_called_once_with('pallets/flask')
+
+    @patch('canirunit.cli.report', return_value=0)
+    @patch('canirunit.cli.machine', return_value=({'node': None, 'python': '3.14', 'docker': None, 'psql': None}, 100))
+    @patch('canirunit.cli.fetch', return_value=({}, 0, []))
+    def test_inspect_remains_backward_compatible(self, fetch, machine, report):
+        with patch.object(sys, 'argv', ['canirunit', 'inspect', 'https://github.com/pallets/flask']), contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(cli.main(), 0)
+        fetch.assert_called_once_with('pallets/flask')
+
+    def test_missing_or_invalid_input_has_usage_exit_code(self):
+        for argv in (['canirunit'], ['canirunit', 'else', 'https://github.com/a/b']):
+            with self.subTest(argv=argv), patch.object(sys, 'argv', argv), contextlib.redirect_stderr(io.StringIO()):
+                with self.assertRaises(SystemExit) as error:
+                    cli.main()
+                self.assertEqual(error.exception.code, 2)
+        with patch.object(sys, 'argv', ['canirunit', 'inspect']), contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(cli.main(), 2)
+
+    def test_invalid_url_redacts_credentials(self):
+        result = subprocess.run([sys.executable, '-m', 'canirunit.cli', 'https://secret@github.com/a/b'],
+                                check=False, cwd=ROOT / 'src', capture_output=True, timeout=5)
+        self.assertEqual(result.returncode, 2)
+        self.assertNotIn(b'secret', result.stderr + result.stdout)
+
+    def test_help_mentions_primary_and_alias(self):
+        with patch.object(sys, 'argv', ['canirunit', '--help']), contextlib.redirect_stdout(io.StringIO()) as output:
+            with self.assertRaises(SystemExit) as error:
+                cli.main()
+        self.assertEqual(error.exception.code, 0)
+        self.assertIn('canirunit https://github.com/OWNER/REPO', output.getvalue())
+        self.assertIn('canirunit inspect', ' '.join(output.getvalue().split()))

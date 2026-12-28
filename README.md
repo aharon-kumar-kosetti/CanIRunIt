@@ -3,17 +3,39 @@
 Check whether a public GitHub project's declared runtimes fit this computer before cloning.
 Experimental MVP. Python 3.11+, Windows or POSIX, standard library only. MIT licensed.
 
-The CLI and all 18 fixture tests passed on Linux and native Windows.
-GitHub Actions passed package installation, Ruff, tests and CLI help on Ubuntu and Windows (Python 3.11 and 3.13). Treat every profile as
+The CLI and Python fixture suite pass on the owner's Windows checkout.
+GitHub Actions previously passed package installation, Ruff, Python tests and CLI help on Ubuntu and Windows (Python 3.11 and 3.13). Browser analyzer tests are new in this revision. Treat every profile as
 a starting point for manual review.
 
+## Quick start
+
+Install from this repository inside a virtual environment. CanIRunIt is not published on PyPI.
+
+Windows PowerShell:
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install "git+https://github.com/aharon-kumar-kosetti/CanIRunIt.git"
+.\.venv\Scripts\canirunit.exe https://github.com/pallets/flask
+```
+
+POSIX:
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install git+https://github.com/aharon-kumar-kosetti/CanIRunIt.git
+canirunit https://github.com/pallets/flask
+```
+
+The direct `canirunit URL` form is primary. The earlier `canirunit inspect URL` form remains supported. To remove the package, use `.venv\Scripts\python.exe -m pip uninstall canirunit` in PowerShell or `python -m pip uninstall canirunit` in the activated POSIX environment.
 ## Run from the extracted directory
 
 Windows PowerShell, without installation, from the trusted source folder.
 
 ```powershell
 Push-Location .\src
-python -m canirunit.cli inspect https://github.com/pallets/flask
+python -m canirunit.cli https://github.com/pallets/flask
 Pop-Location
 ```
 
@@ -23,7 +45,7 @@ Building may fetch setuptools. No activation or execution-policy changes are nee
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install .
-.\.venv\Scripts\canirunit.exe inspect https://github.com/expressjs/express
+.\.venv\Scripts\canirunit.exe https://github.com/expressjs/express
 ```
 
 Windows discovery assumes a standard C: installation with administrator-controlled
@@ -37,8 +59,8 @@ POSIX shell, without installation.
 ```sh
 chmod +x canirunit
 export PATH="$PWD:$PATH"
-canirunit inspect https://github.com/pallets/flask
-canirunit inspect https://github.com/expressjs/express
+canirunit https://github.com/pallets/flask
+canirunit https://github.com/expressjs/express
 ```
 
 For a clean POSIX install, start in a fresh shell in this directory. Building may fetch setuptools.
@@ -47,7 +69,7 @@ For a clean POSIX install, start in a fresh shell in this directory. Building ma
 python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install .
-canirunit inspect https://github.com/pallets/flask
+canirunit https://github.com/pallets/flask
 ```
 
 Actual excerpt from the cloud test host (transcripts with machine details removed in examples/).
@@ -119,6 +141,13 @@ ruff check src tests canirunit
 Ruff is a development-only check. The included CI workflow exercises installation and
 offline tests. Run the two live examples manually to avoid rate-dependent CI failures.
 
+## Web version
+
+The static browser app is in `docs/`. It reads public repository details and a small set of root files through GitHub REST API CORS. It does not inspect this computer, clone or run repository code, accept credentials, or call an inference service. A browser result is not a local compatibility guarantee.
+
+To publish the web view with GitHub Pages, open repository Settings, choose Pages, then select Deploy from a branch, `main`, and `/docs`. No build step or paid service is needed. Preview it locally with `python -m http.server 8000 --directory docs` and open `http://localhost:8000`.
+
+The Node built-in tests run with `node --test tests/web.test.mjs`. GitHub Actions checks them separately from the Python suite.
 ## Positioning and release checks
 
 [npm doctor](https://docs.npmjs.com/cli/commands/npm-doctor/) checks local npm health.

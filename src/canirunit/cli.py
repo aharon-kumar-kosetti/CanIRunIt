@@ -11,15 +11,26 @@ from .report import report
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=['inspect'])
-    parser.add_argument('url')
+    parser = argparse.ArgumentParser(
+        description='Read declared requirements from a public GitHub repository.',
+        epilog='Primary: canirunit https://github.com/OWNER/REPO.\nLegacy alias: canirunit inspect URL.',
+    )
+    parser.add_argument('repository', nargs='?', help='public GitHub URL, or inspect for the legacy form')
+    parser.add_argument('url', nargs='?', help='URL when using the legacy inspect form')
     args = parser.parse_args()
+    if args.repository is None:
+        parser.error('a public GitHub repository URL is required')
+    if args.url is not None:
+        if args.repository != 'inspect':
+            parser.error('use canirunit URL or the legacy form canirunit inspect URL')
+        target = args.url
+    else:
+        target = args.repository
     timer = threading.Timer(60, expire)
     timer.daemon = True
     timer.start()
     try:
-        repo = repository(args.url)
+        repo = repository(target)
         print('CanIRunIt 0.1.1 |', repo, flush=True)
         return report(*fetch(repo), *machine())
     except Problem as error:
