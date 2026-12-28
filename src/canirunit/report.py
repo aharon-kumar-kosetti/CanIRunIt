@@ -1,5 +1,5 @@
-import platform
 import json
+import platform
 import re
 import tomllib
 

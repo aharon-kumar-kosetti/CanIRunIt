@@ -65,7 +65,7 @@ class Preflight(unittest.TestCase):
 
     def test_launcher_redacts_invalid_input(self):
         result = subprocess.run([sys.executable, '-m', 'canirunit.cli', 'inspect', 'https://secret@github.com/a/b'],
-                                cwd=ROOT / 'src', capture_output=True, timeout=5)
+                                check=False, cwd=ROOT / 'src', capture_output=True, timeout=5)
         self.assertEqual(result.returncode, 2)
         self.assertNotIn(b'secret', result.stderr + result.stdout)
 

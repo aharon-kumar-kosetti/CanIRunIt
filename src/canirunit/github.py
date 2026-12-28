@@ -4,10 +4,9 @@ import os
 import re
 from urllib.parse import quote, urlsplit
 
-
 MB = 1024**2
 LIMIT = 256 * 1024
-COMPOSE = 'compose.yaml compose.yml docker-compose.yml docker-compose.yaml'.split()
+COMPOSE = ['compose.yaml', 'compose.yml', 'docker-compose.yml', 'docker-compose.yaml']
 FILES = ['package.json', 'pyproject.toml', 'requirements.txt', '.nvmrc',
          '.env.example', 'Dockerfile', *COMPOSE, 'README.md', 'Readme.md', 'README.rst',
          'package-lock.json', 'pnpm-lock.yaml', 'yarn.lock', 'uv.lock', 'poetry.lock']

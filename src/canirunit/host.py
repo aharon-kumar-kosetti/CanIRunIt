@@ -63,18 +63,20 @@ def probe(tool: str) -> str | None:
     if not exe:
         return None
     try:
-        with tempfile.TemporaryDirectory() as home:
-            with subprocess.Popen([exe, '--version'], cwd=home, env={**env, 'HOME': home},
-                                  stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                                  stderr=subprocess.DEVNULL) as proc:
-                try:
-                    proc.wait(timeout=2)
-                except subprocess.TimeoutExpired:
-                    proc.kill()
-                    return None
-                found = re.search(rb'\d{1,5}\.\d{1,5}(?:\.\d{1,5})?', proc.stdout.read(512))
-                if found and not proc.returncode:
-                    return found[0].decode()
+        with (
+            tempfile.TemporaryDirectory() as home,
+            subprocess.Popen([exe, '--version'], cwd=home, env={**env, 'HOME': home},
+                             stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                             stderr=subprocess.DEVNULL) as proc,
+        ):
+            try:
+                proc.wait(timeout=2)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                return None
+            found = re.search(rb'\d{1,5}\.\d{1,5}(?:\.\d{1,5})?', proc.stdout.read(512))
+            if found and not proc.returncode:
+                return found[0].decode()
     except OSError:
         pass
     return None
