@@ -11,6 +11,7 @@ test('accepts only a plain public GitHub owner and repository URL', () => {
     'http://github.com/a/b', 'https://github.com.evil/a/b', 'https://user@github.com/a/b',
     'https://github.com/a/b/tree/main', 'https://github.com/a/b?token=nope',
     'https://github.com/a/%2e%2e', 'https://github.com/a/b#fragment',
+    'https://github.com:444/a/b', 'https://github.com/a/.git',
   ]) assert.throws(() => parseRepoUrl(url), Error, url);
 });
 
@@ -122,4 +123,15 @@ test('bounds a manifest body even when GitHub omits an oversized listing size', 
   const result = await inspectRepo({ owner: 'a', repo: 'b' }, fakeFetch);
   assert.equal(result.files['package.json'].state, 'unreadable');
   assert.match(result.files['package.json'].reason, /exceeds the read limit/);
+});
+
+test('malformed package manager and engine fields remain unknown', () => {
+  const result = analyze({
+    'package.json': { state: 'read', text: '{"packageManager": 42, "engines":{"node":{} }}' },
+    'package-lock.json': { state: 'missing' },
+    'requirements.txt': { state: 'missing' },
+    'pyproject.toml': { state: 'missing' },
+  });
+  assert.ok(result.signals.some(signal => signal.level === 'unknown' && signal.text.includes('engines.node')));
+  assert.ok(result.signals.some(signal => signal.level === 'unknown' && signal.text.includes('packageManager')));
 });

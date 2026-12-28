@@ -15,13 +15,15 @@ export function parseRepoUrl(value) {
     throw new Error('Enter a valid public GitHub repository URL.');
   }
   const parts = url.pathname.split('/').filter(Boolean);
-  if (url.protocol !== 'https:' || url.hostname !== 'github.com' || url.username || url.password ||
+  if (url.protocol !== 'https:' || url.hostname !== 'github.com' || url.port || url.username || url.password ||
       url.search || url.hash || parts.length !== 2 ||
       !/^[A-Za-z0-9-]{1,39}$/.test(parts[0]) ||
       !/^[A-Za-z0-9_.-]{1,100}$/.test(parts[1]) || ['.', '..'].includes(parts[1])) {
     throw new Error('Use https://github.com/OWNER/REPO for a public repository.');
   }
-  return { owner: parts[0], repo: parts[1].replace(/\.git$/i, '') };
+  const repo = parts[1].replace(/\.git$/i, '');
+  if (!repo || ['.', '..'].includes(repo)) throw new Error('Enter a valid repository name.');
+  return { owner: parts[0], repo };
 }
 
 function parsePackage(text) {
@@ -69,11 +71,11 @@ export function analyze(files) {
     if (file.state === 'oversized') signals.push({ level: 'unknown', text: `${name} exceeds the ${Math.floor(MAX_BODY / 1024)} KiB read limit.` });
   }
   if (pkg) {
-    const engines = pkg.engines?.node;
+    const engines = typeof pkg.engines?.node === 'string' ? pkg.engines.node : null;
     signals.push(engines
       ? { level: 'declared', text: `Node.js ${engines} is declared in package.json. Browser view cannot check your installed version.` }
       : { level: 'unknown', text: 'package.json has no engines.node declaration.' });
-    const manager = pkg.packageManager?.split('@')[0];
+    const manager = typeof pkg.packageManager === 'string' ? pkg.packageManager.split('@')[0] : null;
     const lockName = ['package-lock.json', 'pnpm-lock.yaml', 'yarn.lock'].find(name => files[name]?.state === 'listed');
     const lockManager = lockName === 'package-lock.json' ? 'npm' : lockName === 'pnpm-lock.yaml' ? 'pnpm' : lockName === 'yarn.lock' ? 'yarn' : null;
     const managerConflict = manager && lockManager && manager !== lockManager;
@@ -97,7 +99,8 @@ export function analyze(files) {
     if (!hasPython) signals.push({ level: 'unknown', text: 'No package.json was found. JavaScript tooling is unknown.' });
   } else {
     signals.push({ level: 'unknown', text: 'package.json was present but invalid or unreadable. Node requirements are unknown.' });
-  }  if (py) {
+  }
+  if (py) {
     signals.push(py.requirement
       ? { level: 'declared', text: `Python ${py.requirement} is declared in pyproject.toml. Browser view cannot check your installed version.` }
       : { level: 'unknown', text: 'pyproject.toml has no supported [project] requires-python declaration.' });

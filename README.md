@@ -9,7 +9,16 @@ a starting point for manual review.
 
 ## Quick start
 
-Install from this repository inside a virtual environment. CanIRunIt is not published on PyPI.
+Install directly from GitHub. Python 3.11+ and Git are required. CanIRunIt is not published on PyPI.
+
+If you already use pipx, this is the quickest setup (with pipx's bin directory on PATH):
+
+```sh
+pipx install git+https://github.com/aharon-kumar-kosetti/CanIRunIt.git
+canirunit https://github.com/pallets/flask
+```
+
+Without pipx, use a virtual environment:
 
 Windows PowerShell:
 
