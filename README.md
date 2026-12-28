@@ -152,6 +152,8 @@ offline tests. Run the two live examples manually to avoid rate-dependent CI fai
 
 ## Web version
 
+**[Open the live CanIRunIt web analyzer](https://aharon-kumar-kosetti.github.io/CanIRunIt/)**
+
 The static browser app is in `docs/`. It reads public repository details and a small set of root files through GitHub REST API CORS, which GitHub documents at [Using CORS](https://docs.github.com/en/rest/using-the-rest-api/using-cors-and-jsonp-to-make-cross-origin-requests). It does not inspect this computer, clone or run repository code, accept credentials, or call an inference service. A browser result is not a local compatibility guarantee.
 
 To publish the web view with GitHub Pages, open repository Settings, choose Pages, then select Deploy from a branch, `main`, and `/docs`. No build step or paid service is needed. Preview it locally with `python -m http.server 8000 --directory docs` and open `http://localhost:8000`.
