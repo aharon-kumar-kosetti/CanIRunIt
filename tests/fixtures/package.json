@@ -1,0 +1,1 @@
+{"engines":{"node":"^18.12 || >= 20"},"dependencies":{"pg":"8","openai":"4","ollama":"1"},"scripts":{"start":"echo DO_NOT_RENDER"}}
