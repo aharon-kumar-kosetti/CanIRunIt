@@ -3,8 +3,8 @@
 Check whether a public GitHub project's declared runtimes fit this computer before cloning.
 Experimental MVP. Python 3.11+, Windows or POSIX, standard library only. MIT licensed.
 
-The source launcher and fixture suite were exercised on Linux. Native Windows execution,
-packaged installation, hosted CI and Ruff remain unverified. Treat every profile as
+The CLI and all 18 fixture tests passed on Linux and native Windows.
+Packaged installation, hosted CI and Ruff remain unverified. Treat every profile as
 a starting point for manual review.
 
 ## Run from the extracted directory
@@ -30,7 +30,7 @@ Windows discovery assumes a standard C: installation with administrator-controll
 Program Files. It checks nodejs, Docker Desktop and PostgreSQL 12–20 client locations
 (highest major first), rejecting reparse points. Other drives, user installs, shims
 and custom paths may be unconfirmed. Total RAM uses GlobalMemoryStatusEx. GPU vendor
-is unknown on Windows. Windows tests use mocks pending native CI verification.
+is unknown on Windows. Windows discovery unit tests use mocks. A native Windows CLI scan of Project-Nexus also completed with partial evidence; the Node minimum remained unknown.
 
 POSIX shell, without installation.
 
