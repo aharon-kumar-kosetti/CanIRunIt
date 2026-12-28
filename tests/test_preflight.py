@@ -156,9 +156,8 @@ class CommandLine(unittest.TestCase):
         self.assertNotIn(b'secret', result.stderr + result.stdout)
 
     def test_help_mentions_primary_and_alias(self):
-        with patch.object(sys, 'argv', ['canirunit', '--help']), contextlib.redirect_stdout(io.StringIO()) as output:
-            with self.assertRaises(SystemExit) as error:
-                cli.main()
+        with (patch.object(sys, 'argv', ['canirunit', '--help']), contextlib.redirect_stdout(io.StringIO()) as output, self.assertRaises(SystemExit) as error):
+            cli.main()
         self.assertEqual(error.exception.code, 0)
         self.assertIn('canirunit https://github.com/OWNER/REPO', output.getvalue())
         self.assertIn('canirunit inspect', ' '.join(output.getvalue().split()))

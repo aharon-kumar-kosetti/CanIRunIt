@@ -112,3 +112,14 @@ test('does not suggest installs when package manager conflicts with lockfile', (
   assert.ok(result.steps.some(step => step.includes('No install command suggested')));
   assert.ok(result.steps.some(step => step.includes('pnpm run start')));
 });
+
+test('bounds a manifest body even when GitHub omits an oversized listing size', async () => {
+  const fakeFetch = async url => {
+    if (url.endsWith('/repos/a/b')) return new Response(JSON.stringify({ private: false, default_branch: 'main' }), { status: 200 });
+    if (url.includes('/contents?ref=')) return new Response(JSON.stringify([{ name: 'package.json', type: 'file', size: 10 }]), { status: 200 });
+    return new Response('x'.repeat(300 * 1024), { status: 200 });
+  };
+  const result = await inspectRepo({ owner: 'a', repo: 'b' }, fakeFetch);
+  assert.equal(result.files['package.json'].state, 'unreadable');
+  assert.match(result.files['package.json'].reason, /exceeds the read limit/);
+});
