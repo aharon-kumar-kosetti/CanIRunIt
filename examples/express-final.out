@@ -1,0 +1,20 @@
+CanIRunIt 0.1.1 | expressjs/express
+Read | package.json, Readme.md
+WARN unconfirmed on trusted paths node >= 18 from package.json engines.node
+
+Disk planning | MiB
+  source 4-39
+  dependencies 50-2000
+  runtime if missing 100-500
+  build/cache 50-1500
+  container if used unknown / no signal
+  model weights if local unknown / no signal
+Source ~ 0.5-4x GitHub size. Typical small stacks, one image or one 2-16 GB model.
+UNKNOWN actual peak, LFS, database data, memory, GPU and architecture requirements.
+
+Profiles | review code and scripts first. Commands are suggestions only.
+Native | candidate, verify prerequisites
+  node --version
+  UNKNOWN package manager or lock consistency
+WARN downloads and hosted services need network. Check costs, credentials and data privacy.
+Verdict | partial evidence only

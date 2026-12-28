@@ -1,0 +1,20 @@
+CanIRunIt 0.1.1 | pallets/flask
+WARN uv.lock present, oversized.
+Read | pyproject.toml, README.md
+MATCH python >=3.11 from pyproject.toml requires-python
+
+Disk planning | MiB
+  source 5-47
+  dependencies 50-2000
+  runtime if missing 100-500
+  build/cache 50-1500
+  container if used unknown / no signal
+  model weights if local unknown / no signal
+Source ~ 0.5-4x GitHub size. Typical small stacks, one image or one 2-16 GB model.
+UNKNOWN actual peak, LFS, database data, memory, GPU and architecture requirements.
+
+Profiles | review code and scripts first. Commands are suggestions only.
+Native | candidate, verify prerequisites
+  python3 --version then python3 -m venv .venv with a compatible interpreter
+WARN downloads and hosted services need network. Check costs, credentials and data privacy.
+Verdict | partial evidence only
